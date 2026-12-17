@@ -1,0 +1,9 @@
+numpy
+scipy
+xarray
+dask[array]
+pyproj
+rasterio
+pystac-client
+planetary-computer
+odc-stac
