@@ -1,0 +1,28 @@
+name: Update glacial lakes
+on:
+  schedule:
+    - cron: "0 3 5 * *"        # monthly, 5th at 03:00 UTC. For weekly use: "0 3 * * 1"
+  workflow_dispatch:
+    inputs:
+      months:
+        description: "How many past months to process (use 12 for the first run)"
+        default: "2"
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip }
+      - run: pip install -r requirements.txt
+      - run: python pipeline/extract_lakes.py
+        env:
+          MONTHS: ${{ github.event.inputs.months || '2' }}
+      - name: Commit results
+        run: |
+          git config user.name "lake-bot"; git config user.email "bot@users.noreply.github.com"
+          git add docs/data/lakes.json
+          git diff --cached --quiet || (git commit -m "Update lake data" && git push)
